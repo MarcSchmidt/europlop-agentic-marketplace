@@ -1,0 +1,23 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate marketplace and skills
+        run: python3 scripts/validate.py
+      - name: Self-test
+        run: python3 scripts/selftest.py
+      - name: Package skills (dry run)
+        run: bash scripts/package_skills.sh dist

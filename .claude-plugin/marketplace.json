@@ -1,0 +1,20 @@
+{
+  "name": "europlop-agentic-marketplace",
+  "owner": {
+    "name": "EuroPLoP community contributors"
+  },
+  "metadata": {
+    "description": "Community-run AI skills for the EuroPLoP pattern community: writing, shepherding and reviewing pattern papers. Not official and not endorsed by Hillside Europe or EuroPLoP.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "how-to-europlop",
+      "description": "Friendly guide to EuroPLoP: what it is, how pattern papers, submission, shepherding, Writers' Workshops and the proceedings work, and what to consider when publishing there. Includes a draft readiness check.",
+      "version": "0.1.0",
+      "source": "./plugins/how-to-europlop",
+      "homepage": "https://github.com/MarcSchmidt/europlop-agentic-marketplace/tree/main/plugins/how-to-europlop",
+      "repository": "https://github.com/MarcSchmidt/europlop-agentic-marketplace"
+    }
+  ]
+}

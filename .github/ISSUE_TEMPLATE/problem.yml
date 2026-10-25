@@ -1,0 +1,31 @@
+name: Problem report
+description: A wrong date, broken link, install problem or confusing answer.
+title: "[Problem] "
+labels: ["problem"]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Which skill or page?
+      placeholder: how-to-europlop
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which AI tool did you use?
+      options:
+        - Claude (claude.ai / desktop app)
+        - Claude Code
+        - GitHub Copilot
+        - Gemini CLI
+        - OpenAI Codex
+        - OpenCode
+        - Other / not relevant
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Please do not paste unpublished papers or personal data.
+    validations:
+      required: true

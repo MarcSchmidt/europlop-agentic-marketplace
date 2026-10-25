@@ -1,0 +1,37 @@
+name: Skill idea
+description: Suggest a new skill. No technical knowledge needed.
+title: "[Skill idea] "
+labels: ["skill-idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Describe the idea in your own words. Please do **not** paste anyone's unpublished paper or review.
+  - type: textarea
+    id: who
+    attributes:
+      label: Who would use it?
+      description: e.g. first-time author, shepherd, workshop participant, programme committee
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What should it help with?
+      description: The situation and what is hard about it today.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example question someone would ask
+      placeholder: "Does my pattern have clear forces?"
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Community rules
+      options:
+        - label: The skill coaches and checks; it does not ghost-write papers or reviews for people.
+          required: true
+        - label: The skill does not need other people's confidential drafts.
+          required: true
