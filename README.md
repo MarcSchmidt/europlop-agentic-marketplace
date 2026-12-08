@@ -22,6 +22,7 @@ pattern-writing feedback.
 | Skill | What it does |
 |---|---|
 | [how-to-europlop](plugins/how-to-europlop/README.md) | Explains EuroPLoP and what to consider when publishing there: deadlines, format, shepherding, Writers' Workshops, pattern structure. Checks a draft for gaps. |
+| [ai-shepherd](plugins/ai-shepherd/README.md) | Practice shepherding rounds for your own draft: positive points, a reader's first impression and ranked questions (breaking to tiny) per round, a shepherding log to share with your human shepherd, and an optional HTML review file. Doesn't replace your EuroPLoP shepherd. |
 
 More ideas are being collected in [docs/skill-ideas.md](docs/skill-ideas.md). Suggestions are welcome.
 
@@ -72,6 +73,7 @@ europlop-agentic-marketplace/
 │   ├── README.md
 │   └── skills/<skill>/SKILL.md       # the skill itself (+ references/)
 ├── templates/skill-template/         # start here to write a new skill
+├── evals/<skill>/                    # behaviour tests of a skill with several AI models
 ├── docs/                             # install guide, skill ideas, design notes
 └── scripts/                          # checks and packaging
 ```

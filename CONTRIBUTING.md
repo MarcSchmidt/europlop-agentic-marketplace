@@ -62,6 +62,9 @@ See [docs/skill-ideas.md](docs/skill-ideas.md) for the green / amber / red AI-po
    python3 scripts/selftest.py
    ```
    Optional, if installed: `claude plugin validate .` and `npx skills add . --list`.
+   If the skill has an evaluation kit in `evals/<skill-name>/`, `scripts/selftest.py` also runs
+   its self-test. To test the behaviour of the skill with several AI models, follow the kit's
+   README, for example [evals/ai-shepherd/README.md](evals/ai-shepherd/README.md).
 7. Try the skill in at least one AI tool, then open a pull request.
 
 ## Updating the yearly facts

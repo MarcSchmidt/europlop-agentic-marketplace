@@ -1,0 +1,192 @@
+{
+  "title": "Finding Your Way in Old Code: A Pattern Language for Onboarding Developers into Legacy Codebases",
+  "round": "Big picture",
+  "roundSentence": "Does each pattern solve the problem it names, in one clear sentence?",
+  "date": "2026-12-08",
+  "shepherdNote": "Work on your human shepherd's two comments first: (a) make clear early who your reader is, and (b) check whether Onboarding Buddy contains more than one pattern. My points below come second. If my questions and your shepherd's comments differ, follow your shepherd or talk with them.",
+  "positives": [
+    "The story in Guided First Commit (Section 3, Known Uses) about the newcomer fixing the Portuguese postal code message and taping the screenshot next to her desk makes the pattern vivid and believable.",
+    "The forces in Guided First Commit and Codebase Tour show real tensions (such as 'Real changes teach, but real changes are risky' and 'Breadth versus depth'), which makes the reader feel why these problems are hard.",
+    "The consistent structure across all four patterns (context, bold problem, forces, bold solution, consequences, known uses, related patterns) makes the paper easy to navigate."
+  ],
+  "firstImpression": "This paper presents a small pattern language for onboarding new developers into small teams that maintain a legacy codebase, covering Guided First Commit, Codebase Tour, Living Glossary, and Onboarding Buddy. As a new reader, I got lost in a few places: the abstract announces five patterns while only four appear; Table 1 summarizes Guided First Commit in a way that contradicts Section 3; Figure 1 puts Codebase Tour before Living Glossary while Sections 4 and 5 say Living Glossary must come first; and Onboarding Buddy proposes a five-person half-time onboarding team for small teams of three to eight developers.",
+  "heldBack": {
+    "Breaking": 0,
+    "Major": 0,
+    "Minor": 0,
+    "Tiny": 0
+  },
+  "points": [
+    {
+      "level": "Breaking",
+      "now": true,
+      "quote": "Assign each newcomer to one named buddy from a dedicated onboarding team of five experienced developers, who spend half of their working time on onboarding during the newcomer's first eight weeks.",
+      "short": "How does a five-person, half-time onboarding team fit the scope of small teams of three to eight developers, and are there two patterns here?",
+      "details": "In Section 1.2, you set the scope to small teams of three to eight developers without a formal onboarding program. Here, the solution requires five experienced developers spending half their time on onboarding—which is almost an entire small team. This also echoes your human shepherd's second comment: assigning one named buddy and running a dedicated onboarding team look like two different solutions for two different scales. Which one belongs in this pattern language?",
+      "hint": "Write one short sentence (a patlet) for the buddy idea and one for the dedicated onboarding team, then test each against a team of four developers.",
+      "pattern": "Matching Problem and Solution"
+    },
+    {
+      "level": "Breaking",
+      "now": true,
+      "quote": "Newcomers in a legacy team do not have an onboarding buddy whom they can ask.",
+      "short": "Does this problem statement describe what visibly goes wrong, or does it only say that the solution is missing?",
+      "details": "As a reader, this sentence tells me that the buddy is missing, not what pain the team or newcomer experiences without one. If nobody used an onboarding buddy, what would actually go wrong in the first weeks, and why would that matter?",
+      "hint": "Describe the situation two weeks after a newcomer joins without naming a buddy, and ask 'why does that matter?' until the real pain shows.",
+      "pattern": "\"Why\"-Problems"
+    },
+    {
+      "level": "Breaking",
+      "now": true,
+      "quote": "We have not yet applied this pattern in its full form.",
+      "short": "If Living Glossary has not been tried yet, what proven experience shows that it works as a pattern?",
+      "details": "A pattern captures a solution that has already worked in practice, usually shown through known uses (real cases where teams applied it). Right now, Section 5 describes a planned trial for next quarter. Have you, colleagues, or other teams already used a version of this practice, or should this pattern wait until you have real experience with it?",
+      "hint": "Look through your own past projects, student courses, colleagues' teams, or published case studies for places where a repository-based glossary already worked.",
+      "pattern": "Convincing Solution"
+    },
+    {
+      "level": "Major",
+      "now": false,
+      "quote": "Let the newcomer pick any open bug from the issue tracker and fix it during the first week.",
+      "short": "Why does Table 1 suggest picking any open bug when Section 3 prepares small, safe tasks in advance?",
+      "details": "In Section 3, your forces explicitly argue that a newcomer in the first week does not know enough to choose a safe change alone, and the solution carefully prepares small tasks beforehand. Table 1 gives the opposite core idea. Which sentence captures the real core of Guided First Commit?",
+      "hint": "Compare the bold solution sentence in Section 3 with the Table 1 entry side by side, and check whether both describe the same core.",
+      "pattern": "Matching Problem and Solution"
+    },
+    {
+      "level": "Major",
+      "now": false,
+      "quote": "the tour uses the glossary as its vocabulary, and without it the experienced developer uses terms that the newcomer cannot look up.",
+      "short": "Which pattern comes first in the language: Codebase Tour or Living Glossary?",
+      "details": "Figure 1 and Section 2 say that Codebase Tour leads to Living Glossary, because the terms from the tour become the first glossary entries. Here in Section 4 (and again in Section 5), you say Living Glossary must already exist before Codebase Tour. As a reader, I am not sure which order you recommend.",
+      "hint": "Trace a newcomer's first week day by day and check which artifact or activity actually starts first in practice.",
+      "pattern": "Big Picture"
+    },
+    {
+      "level": "Major",
+      "now": false,
+      "quote": "This paper is for the people who are responsible for bringing a new developer into a team: team leads, senior developers, and engineering managers. It is also useful for newcomers themselves, because several of the patterns can be started by the newcomer if the team does not start them.",
+      "short": "Who is your primary reader, and is it the same reader across all four patterns?",
+      "details": "This connects to your human shepherd's first comment. Audience appears only in Section 1.1 and lists four roles, including newcomers themselves. Later, some solutions address a manager or team lead (assigning a buddy), while others address experienced developers or newcomers. If you pick one primary reader early, how does that clarify who acts in each pattern?",
+      "hint": "Pick one concrete person as your main reader in the Abstract and Introduction, then check every solution sentence to see whether that person can actually carry it out.",
+      "pattern": "Clear Target Audience"
+    },
+    {
+      "level": "Major",
+      "now": false,
+      "quote": "A shared vocabulary makes communication faster.",
+      "short": "What makes keeping a Living Glossary hard—which forces pull against each other here?",
+      "details": "All five bullets in Section 5's Forces describe benefits of having a glossary. As a reader, I do not yet see the tension: if a glossary has only advantages, why do legacy teams not already have one that stays up to date?",
+      "hint": "Look at your own Liabilities in Section 5 and ask what competing needs (such as speed vs. accuracy, or completeness vs. maintenance effort) create the difficulty.",
+      "pattern": "Forces Define Problem"
+    },
+    {
+      "level": "Major",
+      "now": false,
+      "quote": "In all teams in which we applied the pattern, newcomers reported that the first commit was the moment when they started to feel like real members of the team.",
+      "short": "What are the downsides or costs of Guided First Commit?",
+      "details": "Sections 4, 5, and 6 all list both Benefits and Liabilities, but Section 3 lists only Benefits. What does a team lose when it prepares and guides a first commit, and when might this pattern fail or not be worth the effort?",
+      "hint": "Ask what goes wrong one month after a team adopts Guided First Commit—for example, what happens to the prepared task list or to the guide's workload.",
+      "pattern": "Balanced Context"
+    },
+    {
+      "level": "Major",
+      "now": false,
+      "quote": "At Brightwater Software Labs, the claims team gives every newcomer a recorded tour of three paths: claim submission, claim assessment, and the monthly reinsurance export.",
+      "short": "Can you find a third independent known use for Guided First Commit, Codebase Tour, and Onboarding Buddy?",
+      "details": "You mentioned worrying that the patterns are not convincing enough. Right now, each of these three patterns has two known uses, and most come from your own two environments. Aiming for three independent known uses per pattern—especially from a context outside your own—makes a pattern much more convincing to readers.",
+      "hint": "Think about colleagues in other companies, former students, partner teams, or published experience reports where you have seen these practices work.",
+      "pattern": "War Stories"
+    },
+    {
+      "level": "Minor",
+      "now": false,
+      "quote": "Pattern names are written in small capitals in the printed version and in italics here.",
+      "short": "Do you plan to move this Markdown draft into the Springer LNCS template before the next submission?",
+      "details": "You did not name another target format, so I checked against the Springer LNCS template used for EuroPLoP proceedings. Moving to the Springer template early helps you check page length, figure placement, small capitals for pattern names, and reference style (numbered citations vs. author-year).",
+      "hint": "",
+      "pattern": "Form Follows Function"
+    },
+    {
+      "level": "Minor",
+      "now": false,
+      "quote": "When a newcomer meets a term in a code review, in a stand-up meeting, in a class name, or in a database column, and cannot find it in the glossary",
+      "short": "Could this long sentence be easier to read in one pass without repeating the entry format from the previous paragraph?",
+      "details": "As a reader, I had to read this sentence twice because it is very long and repeats the four parts of a glossary entry that you just listed in the paragraph above.",
+      "hint": "",
+      "pattern": "Single-Pass Readable"
+    },
+    {
+      "level": "Minor",
+      "now": false,
+      "quote": "The patterns in this paper are intended to be applied in a narrower context.",
+      "short": "How specifically do your patterns differ from the mentoring and onboarding studies you mention here?",
+      "details": "In Section 7, the comparison to Coplien & Harrison and to Feathers is concrete, but the third paragraph stays general. Naming one or two concrete differences would help a reader place your work more clearly.",
+      "hint": "",
+      "pattern": "A Place in the World"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "In this paper we present five patterns",
+      "short": "Abstract: count mismatch (says five patterns, lists four).",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "development enviroment",
+      "short": "Section 1.2: spelling mistake.",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "Code Base Tour",
+      "short": "Section 2 (and Section 6): inconsistent spelling of pattern name.",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "will recieve their first",
+      "short": "Section 3, Consequences: spelling mistake.",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "shown in Figure 2.",
+      "short": "Section 4, Solution: broken reference (Figure 2 is missing).",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "[Smith 2015]",
+      "short": "Section 7, Related Work: citation missing from References.",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    },
+    {
+      "level": "Tiny",
+      "now": false,
+      "quote": "[shepherd name]",
+      "short": "Acknowledgements: unfilled placeholder.",
+      "details": "",
+      "hint": "",
+      "pattern": "Details Can Wait"
+    }
+  ]
+}

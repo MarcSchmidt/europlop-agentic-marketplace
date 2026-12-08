@@ -1,7 +1,7 @@
 # Skill ideas (draft)
 
-A first, prioritised list of skills that could help the EuroPLoP community. Nothing here is built
-yet except `how-to-europlop`. Each idea notes **who** it helps, the **EuroPLoP fact** it rests on,
+A first, prioritised list of skills that could help the EuroPLoP community. Built so far:
+`how-to-europlop` and `ai-shepherd`. Each idea notes **who** it helps, the **EuroPLoP fact** it rests on,
 and its **AI-policy zone**:
 
 - 🟢 **green**: language, readability, organising your own notes. Low risk; disclose it.
@@ -18,6 +18,18 @@ Want to build one or suggest another? Open a ["Skill idea" issue](https://github
 ---
 
 ## Priority 1 — writing and reviewing pattern papers
+
+### Built: ai-shepherd
+- **Role:** author, on their own draft.
+- **Grounded in:** EuroPLoP shepherding (several rounds of questions; the author writes) and the
+  shepherding guides by Harrison and Gabriel.
+- **What it does:** practice shepherding rounds between the rounds with the human shepherd: positive
+  points, a reader's first impression and questions ranked from breaking to tiny per round, a
+  shepherding log the author owns, and an optional HTML review file.
+  See [plugins/ai-shepherd](../plugins/ai-shepherd/README.md).
+- **AI-policy zone:** 🟠 amber (questions about the author's own draft; the author writes).
+- **Not this:** replacing the human shepherd, reading other people's drafts, predicting
+  acceptance.
 
 ### Idea 1: pattern-mining-interview
 - **Role:** first-time author, especially non-technical practitioners.
@@ -77,6 +89,7 @@ Want to build one or suggest another? Open a ["Skill idea" issue](https://github
   recommendation to the program committee.
 
 ### Idea 7: shepherding-feedback-responder
+- **Status:** partly covered by the shepherding log of `ai-shepherd`.
 - **Role:** author.
 - **Grounded in:** "active participation in the shepherding process" is an acceptance criterion.
 - **What it does:** turns the shepherd's comments into a checklist, tracks what was changed or

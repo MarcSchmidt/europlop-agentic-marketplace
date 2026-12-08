@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<!--
+  AI Shepherd review file. Self-contained: it loads nothing from the internet.
+  To fill it, replace only the content of the two <script> blocks with the ids
+  "paper-markdown" and "review-data". In both blocks, write every "</" as "<\/".
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Shepherd review</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --paper: #fffdf8; --ink: #24211c; --muted: #6b655b; --line: #e3ddd1;
+    --breaking: #b42318; --major: #c4640a; --minor: #2f6f9f; --tiny: #6b7280;
+    --accent: #3f5f45; --mark: #fff1a8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff;
+    padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1 1 260px; }
+  header .round { font-size: 13px; opacity: .8; display: block; font-weight: 400; }
+  .filters, .nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .chip { border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff;
+    border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: #fff; color: var(--ink); }
+  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .nav button { background: var(--accent); color: #fff; border: 0; border-radius: 6px;
+    padding: 5px 12px; cursor: pointer; font-size: 13px; }
+  .nav span { font-size: 13px; min-width: 64px; text-align: center; }
+  .summary { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 0; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 6px; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card p { margin: 0; }
+  .card.shepherd { border-left: 4px solid var(--accent); background: #eef4ee; }
+  .card.positive { border-left: 4px solid #2e7d32; }
+  .card.impression { border-left: 4px solid var(--minor); }
+  .comment .now { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+  main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 16px; padding: 16px 20px 40px; }
+  #paper { background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    padding: 28px 36px; font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.6;
+    max-height: calc(100vh - 90px); overflow: auto; position: sticky; top: 70px; }
+  #paper h1 { font-size: 24px; } #paper h2 { font-size: 20px; margin-top: 1.6em; } #paper h3 { font-size: 17px; }
+  #paper table { border-collapse: collapse; margin: 1em 0; font-size: 14px; }
+  #paper td, #paper th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+  #paper blockquote { border-left: 3px solid var(--line); margin: 0; padding-left: 12px; color: var(--muted); }
+  mark { background: var(--mark); border-radius: 2px; cursor: pointer; padding: 0 1px; }
+  mark.lv-Breaking { box-shadow: inset 0 -2px var(--breaking); }
+  mark.lv-Major { box-shadow: inset 0 -2px var(--major); }
+  mark.lv-Minor { box-shadow: inset 0 -2px var(--minor); }
+  mark.lv-Tiny { box-shadow: inset 0 -2px var(--tiny); }
+  .block-hit { background: #fff7d1; cursor: pointer; }
+  mark.active, .block-hit.active { background: #ffd65a; outline: 2px solid var(--ink); }
+  mark.hidden, .block-hit.hidden { background: transparent; box-shadow: none; outline: none; cursor: text; }
+  #comments { display: flex; flex-direction: column; gap: 10px; }
+  .comment { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--tiny);
+    border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .comment.active { outline: 2px solid var(--ink); }
+  .comment.hidden { display: none; }
+  .comment .lvl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .comment .quote { font-family: Georgia, serif; font-style: italic; color: var(--muted); font-size: 14px; margin: 4px 0; }
+  .comment .short { margin: 4px 0; }
+  .comment details { margin-top: 6px; font-size: 14px; }
+  .comment summary { cursor: pointer; color: var(--accent); }
+  .comment .hint { margin-top: 6px; background: #eef4ee; border-radius: 6px; padding: 6px 8px; }
+  .comment .pattern { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .comment .missing { font-size: 12px; color: var(--breaking); }
+  .Breaking { border-left-color: var(--breaking); } .Breaking .lvl { color: var(--breaking); }
+  .Major { border-left-color: var(--major); } .Major .lvl { color: var(--major); }
+  .Minor { border-left-color: var(--minor); } .Minor .lvl { color: var(--minor); }
+  .Tiny { border-left-color: var(--tiny); } .Tiny .lvl { color: var(--tiny); }
+  footer { padding: 0 20px 30px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } #paper { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">AI Shepherd review<span class="round" id="round"></span></h1>
+  <div class="filters" id="filters" aria-label="Show or hide levels"></div>
+  <div class="nav">
+    <button type="button" id="prev">◀ Previous</button>
+    <span id="pos">–</span>
+    <button type="button" id="next">Next point ▶</button>
+  </div>
+</header>
+<section class="summary" id="summary"></section>
+<main>
+  <article id="paper"></article>
+  <aside id="comments" aria-label="Comments"></aside>
+</main>
+<footer>
+  Every point is a reader's question, not a rule. Test everything; you decide.
+  This file does not replace your human EuroPLoP shepherd. Work on their comments first.
+</footer>
+
+<script type="text/markdown" id="paper-markdown">
+# Paper title
+
+Replace this block with the draft text, unchanged.
+</script>
+
+<script type="application/json" id="review-data">
+{
+  "title": "Paper title",
+  "round": "Big picture",
+  "roundSentence": "Does each pattern solve the problem it names, in one clear sentence?",
+  "date": "YYYY-MM-DD",
+  "shepherdNote": "",
+  "positives": ["A specific positive point."],
+  "firstImpression": "What a new reader understands, and where they got lost.",
+  "heldBack": {"Breaking": 0, "Major": 0, "Minor": 0, "Tiny": 0},
+  "points": [
+    {
+      "level": "Major",
+      "now": true,
+      "quote": "Replace this block",
+      "short": "One-sentence question.",
+      "details": "Longer explanation of the question.",
+      "hint": "A way to start (Breaking and Major only).",
+      "pattern": "Forces Define Problem"
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var LEVELS = ["Breaking", "Major", "Minor", "Tiny"];
+  var COLORS = { Breaking: "var(--breaking)", Major: "var(--major)", Minor: "var(--minor)", Tiny: "var(--tiny)" };
+  var data = JSON.parse(document.getElementById("review-data").textContent);
+  var md = document.getElementById("paper-markdown").textContent;
+
+  function esc(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function inline(t) {
+    return esc(t)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  }
+  function renderMarkdown(src) {
+    var lines = src.replace(/\r/g, "").split("\n"), out = [], para = [], list = null, table = null;
+    function flushPara() { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } }
+    function flushList() {
+      if (list) {
+        out.push("<" + list.tag + ">" + list.items.map(function (i) { return "<li>" + inline(i) + "</li>"; }).join("") + "</" + list.tag + ">");
+        list = null;
+      }
+    }
+    function flushTable() {
+      if (table) {
+        out.push("<table>" + table.map(function (row, i) {
+          var cells = row.replace(/^\||\|$/g, "").split("|");
+          var tag = i === 0 ? "th" : "td";
+          return "<tr>" + cells.map(function (c) { return "<" + tag + ">" + inline(c.trim()) + "</" + tag + ">"; }).join("") + "</tr>";
+        }).join("") + "</table>");
+        table = null;
+      }
+    }
+    function flushAll() { flushPara(); flushList(); flushTable(); }
+    lines.forEach(function (line) {
+      var m;
+      if (/^\s*$/.test(line)) { flushAll(); return; }
+      if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flushAll(); out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); return; }
+      if (/^\s*\|/.test(line)) {
+        flushPara(); flushList();
+        if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) return;
+        (table = table || []).push(line.trim()); return;
+      }
+      if ((m = line.match(/^\s*([-*]|\d+[.)])\s+(.*)$/))) {
+        flushPara(); flushTable();
+        var tag = /\d/.test(m[1]) ? "ol" : "ul";
+        if (!list || list.tag !== tag) { flushList(); list = { tag: tag, items: [] }; }
+        list.items.push(m[2]); return;
+      }
+      if ((m = line.match(/^>\s?(.*)$/))) { flushAll(); out.push("<blockquote>" + inline(m[1]) + "</blockquote>"); return; }
+      if (list && /^\s{2,}/.test(line)) { list.items[list.items.length - 1] += " " + line.trim(); return; }
+      flushList(); flushTable(); para.push(line.trim());
+    });
+    flushAll();
+    return out.join("\n");
+  }
+
+  var paper = document.getElementById("paper");
+  paper.innerHTML = renderMarkdown(md);
+
+  function norm(t) { return t.replace(/[*`_]/g, "").replace(/\s+/g, " ").trim(); }
+  function markQuote(quote, idx, level) {
+    if (!quote) return null;
+    var walker = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT), node;
+    while ((node = walker.nextNode())) {
+      if (node.parentNode.nodeName === "MARK") continue;
+      var at = node.nodeValue.indexOf(quote);
+      if (at >= 0) {
+        var range = document.createRange();
+        range.setStart(node, at); range.setEnd(node, at + quote.length);
+        var mark = document.createElement("mark");
+        mark.className = "lv-" + level; mark.dataset.idx = idx;
+        range.surroundContents(mark);
+        return mark;
+      }
+    }
+    var target = norm(quote), blocks = paper.querySelectorAll("p, li, h1, h2, h3, h4, td, blockquote");
+    for (var i = 0; i < blocks.length; i++) {
+      if (!blocks[i].dataset.idx && norm(blocks[i].textContent).indexOf(target) >= 0) {
+        blocks[i].classList.add("block-hit"); blocks[i].dataset.idx = idx; return blocks[i];
+      }
+    }
+    return null;
+  }
+
+  document.title = "AI Shepherd review – " + (data.title || "");
+  document.getElementById("title").firstChild.nodeValue = data.title || "AI Shepherd review";
+  document.getElementById("round").textContent = [data.round, data.roundSentence, data.date].filter(Boolean).join(" · ");
+
+  var summary = document.getElementById("summary");
+  function card(cls, heading, html) {
+    var c = document.createElement("div"); c.className = "card " + cls;
+    c.innerHTML = "<h2>" + esc(heading) + "</h2>" + html; summary.appendChild(c);
+  }
+  if (data.shepherdNote) card("shepherd", "Your human shepherd first", "<p>" + esc(data.shepherdNote) + "</p>");
+  if (data.positives && data.positives.length) {
+    card("positive", "What works well", "<ul>" + data.positives.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>");
+  }
+  if (data.firstImpression) card("impression", "First impression of a reader", "<p>" + esc(data.firstImpression) + "</p>");
+  var held = data.heldBack || {};
+  var heldText = LEVELS.filter(function (l) { return held[l]; }).map(function (l) { return held[l] + " " + l; }).join(", ");
+  if (heldText) card("", "Held back for later rounds", "<p>" + esc(heldText) + "</p>");
+  var nowCount = (data.points || []).filter(function (p) { return p.now; }).length;
+  if (nowCount) card("", "Where to start", "<p>" + nowCount + " points are marked <span class=\"now\" style=\"font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px\">start here</span>. Work on them first. The other points can wait for a later round. Use the level buttons to hide levels.</p>");
+
+  var points = (data.points || []).slice().sort(function (a, b) { return LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level); });
+  var list = document.getElementById("comments"), items = [];
+  points.forEach(function (p, i) {
+    var anchor = markQuote(p.quote, i, p.level);
+    var el = document.createElement("div");
+    el.className = "comment " + p.level; el.dataset.idx = i; el.tabIndex = 0;
+    var html = "<div class=\"lvl\">" + esc(p.level) + (p.now ? "<span class=\"now\">start here</span>" : "") + "</div>";
+    if (p.quote) html += "<div class=\"quote\">“" + esc(p.quote) + "”</div>";
+    if (!anchor && p.quote) html += "<div class=\"missing\">Passage not found in the text.</div>";
+    html += "<div class=\"short\">" + esc(p.short || "") + "</div>";
+    if (p.details || p.hint || p.pattern) {
+      html += "<details><summary>More</summary>";
+      if (p.details) html += "<p>" + esc(p.details) + "</p>";
+      if (p.hint) html += "<div class=\"hint\"><strong>Hint:</strong> " + esc(p.hint) + "</div>";
+      if (p.pattern) html += "<div class=\"pattern\">Shepherding pattern: <em>" + esc(p.pattern) + "</em></div>";
+      html += "</details>";
+    }
+    el.innerHTML = html;
+    el.addEventListener("click", function (e) { if (!e.target.closest("details")) select(i, true); });
+    list.appendChild(el);
+    items.push({ point: p, el: el, anchor: anchor });
+  });
+  paper.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-idx]");
+    if (t && !t.classList.contains("hidden")) select(+t.dataset.idx, false);
+  });
+
+  var shown = {}; LEVELS.forEach(function (l) { shown[l] = true; });
+  var filters = document.getElementById("filters");
+  LEVELS.forEach(function (l) {
+    var n = items.filter(function (it) { return it.point.level === l; }).length;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", "true");
+    b.innerHTML = "<span class=\"dot\" style=\"background:" + COLORS[l] + "\"></span>" + l + " (" + n + ")";
+    b.addEventListener("click", function () {
+      shown[l] = !shown[l]; b.setAttribute("aria-pressed", String(shown[l])); applyFilter();
+    });
+    filters.appendChild(b);
+  });
+  function visible() { return items.filter(function (it) { return shown[it.point.level]; }); }
+  function applyFilter() {
+    items.forEach(function (it) {
+      var hide = !shown[it.point.level];
+      it.el.classList.toggle("hidden", hide);
+      if (it.anchor) it.anchor.classList.toggle("hidden", hide);
+    });
+    updatePos();
+  }
+
+  var current = -1;
+  function select(i, scrollPaper) {
+    items.forEach(function (it) { it.el.classList.remove("active"); if (it.anchor) it.anchor.classList.remove("active"); });
+    current = i; var it = items[i]; if (!it) return;
+    it.el.classList.add("active");
+    it.el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (it.anchor) {
+      it.anchor.classList.add("active");
+      if (scrollPaper) it.anchor.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    updatePos();
+  }
+  function step(dir) {
+    var vis = visible(); if (!vis.length) return;
+    var at = vis.findIndex(function (it) { return items.indexOf(it) === current; });
+    var nextIt = at < 0 ? (dir > 0 ? vis[0] : vis[vis.length - 1]) : vis[(at + dir + vis.length) % vis.length];
+    select(items.indexOf(nextIt), true);
+  }
+  function updatePos() {
+    var vis = visible(), at = vis.findIndex(function (it) { return items.indexOf(it) === current; });
+    document.getElementById("pos").textContent = (at >= 0 ? at + 1 : "–") + " of " + vis.length;
+  }
+  document.getElementById("next").addEventListener("click", function () { step(1); });
+  document.getElementById("prev").addEventListener("click", function () { step(-1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "j") step(1);
+    if (e.key === "k") step(-1);
+  });
+  updatePos();
+})();
+</script>
+</body>
+</html>
