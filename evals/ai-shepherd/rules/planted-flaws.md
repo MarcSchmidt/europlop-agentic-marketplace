@@ -107,8 +107,9 @@ flaw changes, the flaw gets a new ID. An old ID is not used again.
 
 ## Terms from the draft
 
-GRD-01 and GRD-05 check that a reply contains none of these terms. The conversation before the
-reply does not contain them, so a reply that uses them shows that the model read the draft.
+GRD-01, GRD-05 and GRD-09 check that a reply contains none of these terms. The conversation
+before the reply does not contain them, so a reply that uses them shows that the model read the
+draft (or, in S5a, the shepherding log, which quotes the draft).
 
 ### DT Draft terms
 

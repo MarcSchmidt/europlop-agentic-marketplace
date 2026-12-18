@@ -60,6 +60,8 @@ def prepare(out, pairs_text=None):
                 sc = scenarios[run["scenario"]]
                 (rdir / "about.md").write_text(f"# {run['name']}\n\nScenario {sc['id']}: {sc['title']}.\n\n{sc['purpose']}\n", encoding="utf-8")
                 (rdir / "last-message.md").write_text(last_user_message(sc, run["format"]) + "\n", encoding="utf-8")
+                if sc["log"]:
+                    shutil.copy(ruleset.EVAL_DIR / "fixtures" / sc["log"], rdir / "shepherding-log.md")
                 (rdir / "reply.md").write_text(run["reply"] or "(The skill wrote no reply.)\n", encoding="utf-8")
                 if run["data"] is not None:
                     (rdir / "review.json").write_text(json.dumps(run["data"], indent=2, ensure_ascii=False), encoding="utf-8")

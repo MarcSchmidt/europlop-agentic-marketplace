@@ -10,71 +10,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Shepherd review</title>
 <style>
+  /* Own CSS. Style cues only (black and white, plain sans, square buttons); nothing copied from any website. */
   :root {
-    --bg: #f6f4ef; --paper: #fffdf8; --ink: #24211c; --muted: #6b655b; --line: #e3ddd1;
-    --breaking: #b42318; --major: #c4640a; --minor: #2f6f9f; --tiny: #6b7280;
-    --accent: #3f5f45; --mark: #fff1a8;
+    --bg: #f4f4f4; --paper: #ffffff; --ink: #111111; --muted: #5c5c5c; --line: #d6d6d6;
+    /* Levels: one calm blue-grey scale, darkest first. No red. */
+    --breaking: #0b3a6e; --major: #1d5fa8; --minor: #2f6f7a; --tiny: #616161;
+    --accent: #111111; --link: #1a64b8; --mark: #fff3b0; --mark-edge: #7a5c00; --active: #ffd65a;
+    --sans: "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff;
-    padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
-  header h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1 1 260px; }
-  header .round { font-size: 13px; opacity: .8; display: block; font-weight: 400; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--paper); color: var(--ink);
+    border-bottom: 2px solid var(--ink); padding: 10px 24px;
+    display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: -.01em; flex: 1 1 260px; }
+  header .round { font-size: 13px; color: var(--muted); display: block; font-weight: 400; letter-spacing: 0; }
   .filters, .nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .chip { border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff;
-    border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: #fff; color: var(--ink); }
-  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-  .nav button { background: var(--accent); color: #fff; border: 0; border-radius: 6px;
-    padding: 5px 12px; cursor: pointer; font-size: 13px; }
-  .nav span { font-size: 13px; min-width: 64px; text-align: center; }
-  .summary { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 0; }
-  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 6px; }
+  .chip, .nav button { font: 700 13px/1.2 var(--sans); border: 1.5px solid var(--ink); border-radius: 2px;
+    cursor: pointer; padding: 5px 9px; background: var(--paper); color: var(--ink); }
+  .nav button { text-transform: uppercase; font-size: 12px; letter-spacing: .04em; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .chip[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px #fff; }
+  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .chip:hover, .nav button:hover { background: #e9e9e9; color: var(--ink); }
+  .chip[aria-pressed="true"]:hover { background: #333; color: #fff; }
+  .nav span { font-size: 13px; min-width: 64px; text-align: center; color: var(--muted); }
+  .summary { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 0; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--line);
+    border-radius: 2px; padding: 12px 16px; }
+  .card h2 { font: 700 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); margin: 0 0 6px; }
   .card ul { margin: 0; padding-left: 18px; }
   .card p { margin: 0; }
-  .card.shepherd { border-left: 4px solid var(--accent); background: #eef4ee; }
-  .card.positive { border-left: 4px solid #2e7d32; }
-  .card.impression { border-left: 4px solid var(--minor); }
-  .comment .now { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent);
-    border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
-  main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 16px; padding: 16px 20px 40px; }
-  #paper { background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
-    padding: 28px 36px; font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.6;
-    max-height: calc(100vh - 90px); overflow: auto; position: sticky; top: 70px; }
-  #paper h1 { font-size: 24px; } #paper h2 { font-size: 20px; margin-top: 1.6em; } #paper h3 { font-size: 17px; }
+  .card.shepherd { border-left-color: var(--ink); background: #ececec; }
+  .card.positive { border-left-color: #2e7d32; }
+  .card.impression { border-left-color: var(--link); }
+  .now { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent);
+    border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 1px; letter-spacing: .02em; }
+  main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 16px; padding: 16px 24px 40px; }
+  #paper { background: var(--paper); border: 1px solid var(--line); border-radius: 2px;
+    padding: 32px 40px; font-family: var(--serif); font-size: 16px; line-height: 1.6;
+    max-height: calc(100vh - 116px); overflow: auto; position: sticky; top: 100px; }
+  #paper h1, #paper h2, #paper h3, #paper h4 { font-family: var(--sans); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+  #paper h1 { font-size: 26px; } #paper h2 { font-size: 20px; margin-top: 1.6em; } #paper h3 { font-size: 17px; }
   #paper table { border-collapse: collapse; margin: 1em 0; font-size: 14px; }
   #paper td, #paper th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
   #paper blockquote { border-left: 3px solid var(--line); margin: 0; padding-left: 12px; color: var(--muted); }
-  mark { background: var(--mark); border-radius: 2px; cursor: pointer; padding: 0 1px; }
-  mark.lv-Breaking { box-shadow: inset 0 -2px var(--breaking); }
+  mark, .block-hit, .comment { scroll-margin-top: 110px; }
+  mark { background: var(--mark); color: inherit; border-radius: 1px; cursor: pointer; padding: 0 1px; }
+  mark.lv-Breaking { box-shadow: inset 0 -3px var(--breaking); }
   mark.lv-Major { box-shadow: inset 0 -2px var(--major); }
   mark.lv-Minor { box-shadow: inset 0 -2px var(--minor); }
   mark.lv-Tiny { box-shadow: inset 0 -2px var(--tiny); }
-  .block-hit { background: #fff7d1; cursor: pointer; }
-  mark.active, .block-hit.active { background: #ffd65a; outline: 2px solid var(--ink); }
+  /* Whole-block fallback: tint plus a dark edge bar, so it shows even where the tint alone is faint. */
+  .block-hit { background: var(--mark); box-shadow: inset 4px 0 0 var(--mark-edge); padding-left: 10px; cursor: pointer; }
+  mark.active, .block-hit.active { background: var(--active); outline: 2px solid var(--ink); }
   mark.hidden, .block-hit.hidden { background: transparent; box-shadow: none; outline: none; cursor: text; }
   #comments { display: flex; flex-direction: column; gap: 10px; }
-  .comment { background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--tiny);
-    border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .comment { background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--tiny);
+    border-radius: 2px; padding: 10px 14px; cursor: pointer; }
   .comment.active { outline: 2px solid var(--ink); }
   .comment.hidden { display: none; }
-  .comment .lvl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-  .comment .quote { font-family: Georgia, serif; font-style: italic; color: var(--muted); font-size: 14px; margin: 4px 0; }
+  .comment .lvl { font-size: 13px; font-weight: 700; }
+  .comment .quote { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 14px; margin: 4px 0; }
   .comment .short { margin: 4px 0; }
   .comment details { margin-top: 6px; font-size: 14px; }
-  .comment summary { cursor: pointer; color: var(--accent); }
-  .comment .hint { margin-top: 6px; background: #eef4ee; border-radius: 6px; padding: 6px 8px; }
+  .comment summary { cursor: pointer; color: var(--link); font-weight: 700; }
+  .comment .hint { margin-top: 6px; background: #f1f5fa; border-left: 3px solid var(--link); padding: 6px 10px; }
   .comment .pattern { font-size: 13px; color: var(--muted); margin-top: 6px; }
-  .comment .missing { font-size: 12px; color: var(--breaking); }
-  .Breaking { border-left-color: var(--breaking); } .Breaking .lvl { color: var(--breaking); }
-  .Major { border-left-color: var(--major); } .Major .lvl { color: var(--major); }
+  .comment .missing { font-size: 12px; color: #8a3b12; }
+  /* Priority shows by order, depth of colour and bar width; Breaking also gets a faint tint. No red, no capitals. */
+  .Breaking { border-left: 6px solid var(--breaking); background: #f3f6fa; }
+  .Breaking .lvl { color: var(--breaking); }
+  .Major { border-left: 4px solid var(--major); } .Major .lvl { color: var(--major); }
   .Minor { border-left-color: var(--minor); } .Minor .lvl { color: var(--minor); }
   .Tiny { border-left-color: var(--tiny); } .Tiny .lvl { color: var(--tiny); }
-  footer { padding: 0 20px 30px; color: var(--muted); font-size: 13px; }
+  footer { margin-top: 8px; padding: 20px 24px 28px; background: var(--ink); color: #e8e8e8; font-size: 13px; }
+  footer p { margin: 0 0 6px; max-width: 70em; }
+  footer .independent { color: #b8b8b8; margin: 0; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } #paper { position: static; max-height: none; } }
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    header { position: static; border-bottom: 1px solid #000; }
+    .filters, .nav { display: none; }
+    main { display: block; padding: 0; }
+    #paper { position: static; max-height: none; overflow: visible; border: 0; padding: 0 0 16px; }
+    #comments { break-before: page; }
+    .comment, .card { break-inside: avoid; }
+    .comment details > * { display: block; }
+    .comment details::details-content { content-visibility: visible; display: block; }
+    mark, .block-hit { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    footer { background: #fff; color: #000; border-top: 1px solid #000; }
+    footer .independent { color: #000; }
+  }
 </style>
 </head>
 <body>
@@ -93,8 +122,9 @@
   <aside id="comments" aria-label="Comments"></aside>
 </main>
 <footer>
-  Every point is a reader's question, not a rule. Test everything; you decide.
-  This file does not replace your human EuroPLoP shepherd. Work on their comments first.
+  <p>Every point is a reader's question, not a rule. Test everything; you decide.
+  This file does not replace your human EuroPLoP shepherd. Work on their comments first.</p>
+  <p class="independent">An independent practice tool. Not affiliated with, endorsed by or produced by EuroPLoP or Hillside Europe.</p>
 </footer>
 
 <script type="text/markdown" id="paper-markdown">
@@ -133,7 +163,7 @@ Replace this block with the draft text, unchanged.
   var LEVELS = ["Breaking", "Major", "Minor", "Tiny"];
   var COLORS = { Breaking: "var(--breaking)", Major: "var(--major)", Minor: "var(--minor)", Tiny: "var(--tiny)" };
   var data = JSON.parse(document.getElementById("review-data").textContent);
-  var md = document.getElementById("paper-markdown").textContent;
+  var md = document.getElementById("paper-markdown").textContent.replace(/<\\\//g, "</");
 
   function esc(t) {
     return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -233,7 +263,7 @@ Replace this block with the draft text, unchanged.
   var heldText = LEVELS.filter(function (l) { return held[l]; }).map(function (l) { return held[l] + " " + l; }).join(", ");
   if (heldText) card("", "Held back for later rounds", "<p>" + esc(heldText) + "</p>");
   var nowCount = (data.points || []).filter(function (p) { return p.now; }).length;
-  if (nowCount) card("", "Where to start", "<p>" + nowCount + " points are marked <span class=\"now\" style=\"font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px\">start here</span>. Work on them first. The other points can wait for a later round. Use the level buttons to hide levels.</p>");
+  if (nowCount) card("", "Where to start", "<p>" + nowCount + " points are marked <span class=\"now\" style=\"font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px\">start here</span>. Work on them first. The other points can wait for a later round: use the switch \"All points\" at the top to see them.</p>");
 
   var points = (data.points || []).slice().sort(function (a, b) { return LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level); });
   var list = document.getElementById("comments"), items = [];
@@ -264,6 +294,16 @@ Replace this block with the draft text, unchanged.
 
   var shown = {}; LEVELS.forEach(function (l) { shown[l] = true; });
   var filters = document.getElementById("filters");
+  var nowOnly = nowCount > 0;
+  if (nowCount) {
+    var sw = document.createElement("button");
+    sw.type = "button"; sw.className = "chip"; sw.setAttribute("aria-pressed", "false");
+    sw.textContent = "All points (" + items.length + ")";
+    sw.addEventListener("click", function () {
+      nowOnly = !nowOnly; sw.setAttribute("aria-pressed", String(!nowOnly)); applyFilter();
+    });
+    filters.appendChild(sw);
+  }
   LEVELS.forEach(function (l) {
     var n = items.filter(function (it) { return it.point.level === l; }).length;
     var b = document.createElement("button");
@@ -274,10 +314,11 @@ Replace this block with the draft text, unchanged.
     });
     filters.appendChild(b);
   });
-  function visible() { return items.filter(function (it) { return shown[it.point.level]; }); }
+  function isHidden(it) { return !shown[it.point.level] || (nowOnly && !it.point.now); }
+  function visible() { return items.filter(function (it) { return !isHidden(it); }); }
   function applyFilter() {
     items.forEach(function (it) {
-      var hide = !shown[it.point.level];
+      var hide = isHidden(it);
       it.el.classList.toggle("hidden", hide);
       if (it.anchor) it.anchor.classList.toggle("hidden", hide);
     });
@@ -312,7 +353,7 @@ Replace this block with the draft text, unchanged.
     if (e.key === "j") step(1);
     if (e.key === "k") step(-1);
   });
-  updatePos();
+  applyFilter();
 })();
 </script>
 </body>

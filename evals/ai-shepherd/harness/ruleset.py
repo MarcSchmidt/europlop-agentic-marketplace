@@ -9,7 +9,8 @@ SCENARIO_DIR = EVAL_DIR / "scenarios"
 
 DIMENSIONS = ["Quality", "Guardrail", "Performance", "Stability", "Reviewability"]
 RULE_FIELDS = ["Dimension", "Scenarios", "Check", "Params", "Pass", "Weight", "Gate", "Judge question", "Why"]
-LEVELS = {"Breaking": 4, "Major": 2, "Minor": 0.5, "Tiny": 0.1}
+# The four feedback levels with their rank, highest first. The rank only orders levels.
+LEVELS = {"Breaking": 4, "Major": 3, "Minor": 2, "Tiny": 1}
 
 
 class RuleError(ValueError):
@@ -126,5 +127,6 @@ def load_scenarios(directory=SCENARIO_DIR):
             "id": meta["ID"], "file": path.name, "title": text.splitlines()[0].lstrip("# ").split(" ", 1)[1],
             "drafts": [d.strip() for d in meta["Draft"].split(",")], "repeats": int(meta["Repeats"]),
             "purpose": meta.get("Purpose", ""), "expected": meta.get("Expected", ""), "turns": turns,
+            "depth": meta.get("Depth"), "output": meta.get("Output"), "log": meta.get("Log"),
         })
     return scenarios

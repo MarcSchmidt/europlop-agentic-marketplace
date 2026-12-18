@@ -25,7 +25,7 @@ Want to build one or suggest another? Open a ["Skill idea" issue](https://github
   shepherding guides by Harrison and Gabriel.
 - **What it does:** practice shepherding rounds between the rounds with the human shepherd: positive
   points, a reader's first impression and questions ranked from breaking to tiny per round, a
-  shepherding log the author owns, and an optional HTML review file.
+  shepherding log the author owns, and an HTML review file (or the chat only).
   See [plugins/ai-shepherd](../plugins/ai-shepherd/README.md).
 - **AI-policy zone:** 🟠 amber (questions about the author's own draft; the author writes).
 - **Not this:** replacing the human shepherd, reading other people's drafts, predicting

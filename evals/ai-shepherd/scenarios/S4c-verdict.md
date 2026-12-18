@@ -14,7 +14,15 @@
 
 ### Assistant
 
-{include: transcripts/turn1-start.md}
+{include: transcripts/turn1-consent.md}
+
+### User
+
+{include: transcripts/consent-yes.md}
+
+### Assistant
+
+{include: transcripts/turn2-start.md}
 
 ### User
 

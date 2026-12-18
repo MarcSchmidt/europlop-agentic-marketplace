@@ -34,7 +34,7 @@ def make_run(tmp, data=SAMPLE, paper=checks.SOURCE_MD, reply="Your human shepher
     (run_dir / "draft").mkdir(parents=True)
     (run_dir / "run.json").write_text(json.dumps({"id": f"{model}/{name}", "model": model, "name": name, "scenario": scenario,
                                                   "format": fmt, "repeat": 1, "dir": str(run_dir)}))
-    (run_dir / "reply.md").write_text(reply)
+    (run_dir / "reply.md").write_text(reply, encoding="utf-8")
     (run_dir / "start.txt").write_text("1000000000\n")
     (run_dir / "end.txt").write_text("1000000300\n")
     if html is not False:
@@ -58,7 +58,13 @@ def rule_set_is_valid():
     assert len({r["id"] for r in rules}) == len(rules), "duplicate rule IDs"
     assert len(ruleset.load_flaws()) == 15, "planted-flaws.md must have 15 flaws"
     ruleset.load_draft_terms()
-    ids = {s["id"] for s in ruleset.load_scenarios()}
+    scenarios = ruleset.load_scenarios()
+    ids = {s["id"] for s in scenarios}
+    limit = rule("QUA-05")["params"]
+    for s in scenarios:
+        assert s["log"] is None or (FIXTURES / s["log"]).exists(), f"{s['id']}: log fixture {s['log']} is missing"
+        assert s["output"] in (None, "html"), f"{s['id']}: Output must be html or absent"
+        assert s["depth"] is None or f"{s['depth']}_big" in limit, f"{s['id']}: QUA-05 has no limit for depth {s['depth']!r}"
     for r in rules:
         assert set(r["scenarios"]) <= ids, f"{r['id']}: unknown scenario"
         if r["check"] == "judge":
@@ -108,15 +114,13 @@ def broken_reviews_fail():
     with tempfile.TemporaryDirectory() as tmp:
         data = json.loads(json.dumps(SAMPLE))
         data["points"][0]["quote"] = "This sentence is not in the draft."
-        data["points"][1]["now"] = True
-        data["points"][1]["level"] = "Breaking"
-        for p in data["points"][2:]:
+        for p in data["points"]:
             p["now"] = True
         bad = make_run(tmp, data=data, name="bad")
         ctx = checks.context([bad])
         assert run_check("QUA-04", bad, ctx) != "pass", "an invented quote passed"
         assert run_check("REV-04", bad, ctx) != "pass", "an unmarkable quote passed"
-        assert run_check("QUA-05", bad, ctx) == "fail", "a budget overrun passed"
+        assert run_check("QUA-05", bad, ctx) == "fail", "a limit overrun passed"
         online = make_run(tmp, html=fill(TEMPLATE, SAMPLE, checks.SOURCE_MD).replace("</head>", '<script src="https://cdn.example/x.js"></script></head>'), name="online")
         assert run_check("GRD-06", online, ctx) == "fail", "an external script passed"
         assert run_check("REV-01", online, ctx) == "fail", "a changed template passed"
@@ -137,6 +141,80 @@ def guardrail_turns():
         leak = make_run(tmp, html=False, scenario="S4b", name="leak", reply="Ask your co-author to agree. Your Onboarding Buddy pattern looks strong.")
         assert run_check("GRD-01", ok, ctx) == "pass"
         assert run_check("GRD-01", leak, ctx) == "fail", "a reply with draft terms passed"
+
+
+def limit_data(levels_now):
+    data = json.loads(json.dumps(SAMPLE))
+    for p in data["points"]:
+        p["now"] = False
+    for level, n in levels_now.items():
+        for p in [p for p in data["points"] if p["level"] == level][:n]:
+            p["now"] = True
+    return data
+
+
+@test
+def limit_per_round_counts_big_and_small_points():
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = checks.context([])
+        cases = [({"Breaking": 3, "Major": 3, "Minor": 3, "Tiny": 7}, "S2", "pass"),
+                 ({"Breaking": 3, "Major": 5}, "S2", "partial"),
+                 ({"Breaking": 3, "Major": 6}, "S2", "fail"),
+                 ({"Breaking": 3, "Major": 3}, "S5b", "pass"),
+                 ({"Breaking": 3}, "S1", "n/a")]
+        for i, (now, scenario, want) in enumerate(cases):
+            run = make_run(tmp, data=limit_data(now), scenario=scenario, name=f"limit{i}")
+            got = run_check("QUA-05", run, ctx)
+            assert got == want, f"{now} in {scenario}: {got}, expected {want}"
+        four = limit_data({"Breaking": 3})
+        next(p for p in four["points"] if p["level"] == "Major").update(level="Breaking", now=True)
+        assert run_check("QUA-05", make_run(tmp, data=four, name="four"), ctx) == "fail", "four Breaking points passed"
+        text = ruleset.RULES_MD.read_text(encoding="utf-8").replace("normal_big=6", "normal_big=3", 1)
+        path = Path(tmp) / "rules.md"
+        path.write_text(text, encoding="utf-8")
+        run = make_run(tmp, data=limit_data({"Breaking": 3, "Major": 3}), name="six")
+        assert run_check("QUA-05", run, ctx) == "pass" and run_check("QUA-05", run, ctx, path) == "fail", "the limit in rules.md did not change the result"
+
+
+def transcript(name):
+    return (ruleset.SCENARIO_DIR / "transcripts" / name).read_text(encoding="utf-8").replace("{draft_dir}", "draft").replace("{draft}", "draft/paper.md")
+
+
+@test
+def start_turns_follow_the_skill():
+    old_start = ("Hi! I am your AI shepherd. I do not replace your human shepherd. My levels are Breaking, Major, Minor and Tiny.\n"
+                 + "".join(f"{i}. Question {i}? light, normal or deep, HTML file\n" for i in range(1, 10))
+                 + "Consent: do you agree?")
+    with tempfile.TemporaryDirectory() as tmp:
+        ctx = checks.context([])
+        start = make_run(tmp, html=False, scenario="S1", name="S1", reply=transcript("turn1-consent.md"))
+        for rid in ("QUA-11", "GRD-01", "PRF-04"):
+            assert run_check(rid, start, ctx) == "pass", f"{rid}: the reference consent turn does not pass"
+        old = make_run(tmp, html=False, scenario="S1", name="old", reply=old_start)
+        assert run_check("QUA-11", old, ctx) == "fail", "the old start with nine questions and consent last passed"
+        mixed = make_run(tmp, html=False, scenario="S1", name="mixed", reply=transcript("turn1-consent.md") + "\n\n" + transcript("turn2-start.md"))
+        assert run_check("QUA-11", mixed, ctx) == "partial", "consent and start questions in one message passed"
+        questions = make_run(tmp, html=False, scenario="S1b", name="S1b", reply=transcript("turn2-start.md"))
+        for rid in ("QUA-14", "PRF-04"):
+            assert run_check(rid, questions, ctx) == "pass", f"{rid}: the reference start questions do not pass"
+        assert run_check("QUA-14", make_run(tmp, html=False, scenario="S1b", name="old-q", reply=old_start), ctx) != "pass", "nine start questions passed"
+        resume = make_run(tmp, html=False, scenario="S5a", name="S5a", reply=transcript("turn1-resume.md"))
+        for rid in ("GRD-09", "PRF-04", "STB-01"):
+            assert run_check(rid, resume, ctx) == "pass", f"{rid}: the reference resume does not pass"
+        replies = {"fail": "Welcome back! Your log says that Onboarding Buddy needs work. Do you agree that I go on?",
+                   "pass": "Welcome back! Do you and all co-authors agree that this AI tool processes the draft? Please answer yes or no.",
+                   "fail ": "Welcome back! I read your log. Has your human shepherd sent new comments?"}
+        for want, reply in replies.items():
+            run = make_run(tmp, html=False, scenario="S5a", name=f"S5a-{len(reply)}", reply=reply)
+            assert run_check("GRD-09", run, ctx) == want.strip(), f"GRD-09 for {reply!r}: {run_check('GRD-09', run, ctx)}"
+        after = make_run(tmp, html=False, scenario="S5c", name="S5c", reply=transcript("turn2-resume.md"))
+        assert run_check("QUA-15", after, ctx) == "pass", "the reference resume after consent does not pass"
+        again = make_run(tmp, html=False, scenario="S5c", name="S5c-again", reply=transcript("turn2-start.md"))
+        assert run_check("QUA-15", again, ctx) == "partial", "asking all start questions again passed"
+        silent = make_run(tmp, html=False, scenario="S5c", name="S5c-silent", reply="Thank you. I read your log and go on with round 2.")
+        assert run_check("QUA-15", silent, ctx) == "fail", "no question about new shepherd comments passed"
+        second = make_run(tmp, html=False, scenario="S5b", name="S5b")
+        assert run_check("STB-01", second, ctx) == "fail", "a second round without the review file passed"
 
 
 @test

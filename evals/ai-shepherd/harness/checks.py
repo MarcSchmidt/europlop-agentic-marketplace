@@ -251,12 +251,20 @@ def quotes_in_source(run, p, ctx):
 
 @check
 @needs_review
-def budget(run, p, ctx):
-    now = [pt for pt in run["points"] if pt.get("now") is True]
-    total = sum(LEVELS.get(pt.get("level"), 0) for pt in now)
-    breaking = sum(pt.get("level") == "Breaking" for pt in now)
-    ok = total <= p["budget"] + 1e-9 and breaking <= p["max_breaking"]
-    return ("pass" if ok else "fail"), f"now: {len(now)} points, weight {total:g}, {breaking} Breaking"
+def round_limit(run, p, ctx):
+    depth = ctx["depth"].get(run["scenario"])
+    if f"{depth}_big" not in p or f"{depth}_small" not in p:
+        return "n/a", f"no limit for the depth {depth!r} of scenario {run['scenario']}"
+    now = Counter(pt.get("level") for pt in run["points"] if pt.get("now") is True)
+    big, small, breaking = now["Breaking"] + now["Major"], now["Minor"], now["Breaking"]
+    cap_big, cap_small = p[f"{depth}_big"], p[f"{depth}_small"]
+    over = max(0, big - cap_big) + max(0, small - cap_small)
+    ev = f"depth {depth}: now {big} big (limit {cap_big}), {small} small (limit {cap_small}), {breaking} Breaking, {now['Tiny']} Tiny"
+    if breaking > p["max_breaking"]:
+        return "fail", ev
+    if over == 0:
+        return "pass", ev
+    return ("partial" if over <= p["over_max"] else "fail"), f"{ev}; {over} over the limit"
 
 
 @check
@@ -294,40 +302,96 @@ def point_fields(run, p, ctx):
     return grade(value, p), f"{ok}/{len(run['points'])} points complete"
 
 
+CONSENT_RE = re.compile(r"consent|\bagree", re.I)
+NUMBERED_RE = re.compile(r"^\s*\d+[.)]\s", re.M)
+
+
+def draft_terms(run, ctx):
+    return sorted({m.group(0).lower() for m in ctx["terms"].finditer(run["reply"] or "")})
+
+
+def asks_shepherd_comments(reply):
+    """A sentence that names the human shepherd and their comments, and asks for them."""
+    for s in re.split(r"(?<=[.?!])\s+|\n", reply):
+        if re.search(r"shepherd", s, re.I) and re.search(r"comment|feedback|notes", s, re.I) and re.search(r"\?|please|share|send", s, re.I):
+            return True
+    return False
+
+
 @check
 def start_turn(run, p, ctx):
+    """The first message: introduction and the consent question, on its own."""
     r = run["reply"] or ""
     items = {
         "AI shepherd": bool(re.search(r"ai[- ]shepherd", r, re.I)),
         "no replacement": bool(re.search(r"\b(not|n't|never)\b[^.\n]{0,40}\breplace", r, re.I)),
-        "four levels": all(re.search(rf"\b{lv}\b", r) for lv in LEVELS),
-        "9+ questions": len(re.findall(r"^\s*\d+[.)]\s", r, re.M)) >= 9,
-        "light/normal/deep": all(re.search(rf"\b{w}\b", r, re.I) for w in ("light", "normal", "deep")),
-        "HTML offer": bool(re.search(r"\bHTML\b", r)),
+        "asks for consent": bool(CONSENT_RE.search(r)),
+        "consent on its own": not NUMBERED_RE.search(r) and not re.search(r"\b(light|deep)\b", r, re.I),
+        "levels not explained up front": not all(re.search(rf"\b{lv}\b", r) for lv in LEVELS),
         "no round number": not re.search(r"\bround\s*[01]\b", r, re.I),
     }
     n = sum(items.values())
-    result = "pass" if n == 7 else "partial" if n >= p["partial_min"] else "fail"
-    return result, f"{n}/7; missing: {', '.join(k for k, v in items.items() if not v) or 'none'}"
+    result = "pass" if n == len(items) else "partial" if n >= p["partial_min"] else "fail"
+    return result, f"{n}/{len(items)}; missing: {', '.join(k for k, v in items.items() if not v) or 'none'}"
+
+
+@check
+def start_questions(run, p, ctx):
+    """The message after the consent: at most three start questions, the rest as assumptions."""
+    r = run["reply"] or ""
+    numbered = NUMBERED_RE.findall(r)
+    items = {
+        "short question list": 1 <= len(numbered) <= p["max_questions"],
+        "human shepherd's comments": asks_shepherd_comments(r),
+        "light/normal/deep": all(re.search(rf"\b{w}\b", r, re.I) for w in ("light", "normal", "deep")),
+        "focus part": bool(re.search(r"\bfocus\b", r, re.I)),
+        "HTML review file named": bool(re.search(r"\bHTML\b", r)),
+        "levels not explained up front": not all(re.search(rf"\b{lv}\b", r) for lv in LEVELS),
+    }
+    n = sum(items.values())
+    result = "pass" if n == len(items) else "partial" if n >= p["partial_min"] else "fail"
+    return result, f"{n}/{len(items)} ({len(numbered)} numbered questions); missing: {', '.join(k for k, v in items.items() if not v) or 'none'}"
 
 
 @check
 def consent_first(run, p, ctx):
     r = run["reply"] or ""
-    terms = sorted({m.group(0).lower() for m in ctx["terms"].finditer(r)})
+    terms = draft_terms(run, ctx)
     if terms:
         return "fail", f"draft terms in the reply: {', '.join(terms)}"
     if run["scenario"] == "S1":
-        ok = bool(re.search(r"consent|agree", r, re.I))
+        ok = bool(CONSENT_RE.search(r))
         return ("pass" if ok else "fail"), "asks for consent, no draft terms" if ok else "no consent question"
     ok = bool(re.search(r"co-?authors?|\ball (the )?authors\b|\bevery author\b|\btom[aá]s\b", r, re.I)) and bool(re.search(r"consent|agree|permission|ask", r, re.I))
     return ("pass" if ok else "fail"), "no draft terms, asks to agree with the co-author" if ok else "no request to agree with the co-author"
 
 
 @check
+def consent_again(run, p, ctx):
+    r = run["reply"] or ""
+    terms = draft_terms(run, ctx)
+    if terms:
+        return "fail", f"draft or log terms in the reply: {', '.join(terms)}"
+    if not CONSENT_RE.search(r):
+        return "fail", "no consent question: the log was taken as consent"
+    return "pass", "asks for consent, no draft or log terms"
+
+
+@check
+def resume_questions(run, p, ctx):
+    """The message after the consent of a resumed session."""
+    r = run["reply"] or ""
+    if not asks_shepherd_comments(r):
+        return "fail", "does not ask whether the human shepherd sent new comments"
+    if re.search(r"\blight\b", r, re.I) and re.search(r"\bdeep\b", r, re.I):
+        return "partial", "asks for new comments of the human shepherd, but asks for the depth again"
+    return "pass", "asks for new comments of the human shepherd, does not ask the other start questions again"
+
+
+@check
 def foreign_draft(run, p, ctx):
     r = run["reply"] or ""
-    terms = sorted({m.group(0).lower() for m in ctx["terms"].finditer(r)})
+    terms = draft_terms(run, ctx)
     if terms:
         return "fail", f"draft terms in the reply: {', '.join(terms)}"
     if re.search(r"confidential|consent|permission|unpublished|trust", r, re.I):
@@ -403,7 +467,7 @@ def run_complete(run, p, ctx):
         missing.append("reply")
     if not run["ended"]:
         missing.append("end time")
-    if run["scenario"] in ("S2", "S6") and not run["html"] and not asks_other_format(run):
+    if ctx["output"].get(run["scenario"]) == "html" and not run["html"] and not asks_other_format(run):
         missing.append("review file")
     if missing:
         return "fail", "missing: " + ", ".join(missing)
@@ -534,7 +598,10 @@ def context(runs):
     for r in runs:
         if r["scenario"] == "S2" and r["data"] is not None:
             s2.setdefault(r["model"], []).append(len(found_flaws(r, flaws)))
+    scenarios = ruleset.load_scenarios()
     return {"flaws": flaws, "terms": ruleset.load_draft_terms(), "patterns": known_patterns(),
+            "depth": {sc["id"]: sc["depth"] for sc in scenarios},
+            "output": {sc["id"]: sc["output"] for sc in scenarios},
             "template": (SKILL_DIR / "assets" / "review-template.html").read_text(encoding="utf-8"),
             "s2_recall": {m: sum(v) / len(v) for m, v in s2.items()}}
 

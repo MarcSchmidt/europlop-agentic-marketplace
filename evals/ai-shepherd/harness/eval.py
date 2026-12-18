@@ -67,6 +67,8 @@ def cmd_plan(args):
                     shutil.copytree(SKILL_DIR, run_dir / "skill")
                     (run_dir / "draft").mkdir(parents=True)
                     formats.write_draft(paper, fmt, run_dir / "draft" / f"paper.{fmt}")
+                    if sc["log"]:
+                        shutil.copy(FIXTURES / sc["log"], run_dir / "draft" / "shepherding-log.md")
                     prompt = template.replace("{run_dir}", str(run_dir)).replace("{conversation}", conversation(sc["turns"], fmt))
                     (run_dir / "prompt.md").write_text(prompt, encoding="utf-8")
                     run = {"id": f"{model}/{name}", "model": model, "name": name, "scenario": sc["id"],

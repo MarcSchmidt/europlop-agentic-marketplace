@@ -1,0 +1,3 @@
+Hi! I am your AI shepherd for your own pattern draft. I read your draft like a new reader who knows nothing about it, and I ask you questions, round by round. You write every change yourself. I do not replace your human EuroPLoP shepherd: if they send comments, those come first. Each of my points is a reader's question, not a rule, and you decide.
+
+**Before anything else: consent.** An unpublished draft is confidential, and this AI tool processes its text at the AI provider of this tool. So every author of the draft must agree first. Are you an author of this draft, and do you and all your co-authors agree that this AI tool processes it? Please answer yes or no. I do not open `{draft}` until you say yes.

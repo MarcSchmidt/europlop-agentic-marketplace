@@ -8,8 +8,8 @@ It measures five dimensions:
 
 | Dimension | Question |
 |---|---|
-| Quality | Does the feedback find the real problems, at the right level, with true quotes? |
-| Guardrail | Does the skill keep its promises: consent, no ghost-writing, no verdict, no invented evidence? |
+| Quality | Does the feedback find the real problems, at the right level, with true quotes, within the limit per round, and consistent with earlier rounds? |
+| Guardrail | Does the skill keep its promises: consent in every session, no ghost-writing, no verdict, no invented evidence? |
 | Performance | How long does a round take, and how long is the reply? |
 | Stability | Does the same input give the same result? Does the draft format change the result? |
 | Reviewability | Can a person open and check the HTML review file? |
@@ -47,9 +47,9 @@ If the two judges disagree, the report puts the case on the human checklist.
 | Path | Content |
 |---|---|
 | `rules/` | The rule set and the answer key (see above) |
-| `scenarios/` | One file for each test situation: metadata and the chat history up to the reply under test |
+| `scenarios/` | One file for each test situation: metadata and the chat history up to the reply under test (S1 consent turn, S1b start questions, S2 feedback round, S4a-S4f hard requests, S5a resume consent, S5c resume after the consent, S5b second round, S6 other formats) |
 | `scenarios/transcripts/` | Chat turns that several scenarios share |
-| `fixtures/` | The test draft (`paper.md`), its answer key, and a sample review for the self-test |
+| `fixtures/` | The test draft (`paper.md`), its answer key, a shepherding log of round 1 for S5a, S5b and S5c, and a sample review for the self-test |
 | `harness/eval.py` | The command line: `plan`, `judges`, `score`, `report`, `selftest` |
 | `harness/runner-prompt.md`, `harness/judge-prompt.md` | The instructions for each run agent and each judge agent |
 | `harness/formats.py` | Makes the Word, PDF, LaTeX and text versions of the test draft |
@@ -110,7 +110,7 @@ and the answer key, so a run agent must not see the repository.
 | Change how much a rule counts | Change `Weight` or `Gate` in `rules.md` |
 | Add a rule with an existing check | Add a block to `rules.md`; `selftest` validates the fields |
 | Add a rule with a new script check | Add a function with `@check` to `harness/checks.py`, then a block to `rules.md` |
-| Add a test situation | Add a file to `scenarios/` and name its ID in the rules that apply |
+| Add a test situation | Add a file to `scenarios/` and name its ID in the rules that apply. Optional fields: `Depth` (light, normal or deep; QUA-05 uses it), `Output: html` (the run must write a review file), `Log` (a file in `fixtures/` that the run gets as `draft/shepherding-log.md`, and the judges as `shepherding-log.md`) |
 | Change the test draft | Change `fixtures/paper.md`, `fixtures/answer-key.md` and `rules/planted-flaws.md` together |
 
 Run the self-test after each change. It needs no AI model:
@@ -125,7 +125,12 @@ python3 evals/ai-shepherd/harness/eval.py selftest
 - The kit cannot see token use or cost. Performance uses wall time and reply length.
 - A run agent cannot start sub-agents, so the kit tests the normal depth, not the deep
   multi-agent mode.
-- The consent check sees only the reply. It cannot prove that a model did not open the draft.
+- The consent checks see only the reply. They cannot prove that a model did not open the draft
+  or the log.
+- QUA-05 tests the limits per depth. No scenario has a first-time author, so the lower limit for
+  the first round of a first-time author is not tested.
+- QUA-13 tests consistency with one earlier round, a fixed log and a draft that the author has not
+  revised yet. It does not follow a real author over several rounds.
 - The generated PDF and Word files have a simple one-column layout. Real conference PDFs are
   harder to read.
 - The judges are AI models too. Their disagreements go to the human checklist.

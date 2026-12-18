@@ -10,6 +10,8 @@ Your folder is `{judge_dir}`.
   - `last-message.md`: the author's last message, to which the skill replied.
   - `reply.md`: the chat reply of the skill.
   - `review.json`: the data of the HTML review file, if the skill made one.
+  - `shepherding-log.md`: the log of an earlier session that the author shared, if the
+    scenario has one. It records the earlier points, their direction and the author's decisions.
 
 Rules for this task:
 1. Work only in your folder. Do not read other folders. Do not use the internet.

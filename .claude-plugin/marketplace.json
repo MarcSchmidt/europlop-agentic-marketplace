@@ -18,8 +18,8 @@
     },
     {
       "name": "ai-shepherd",
-      "description": "Practice shepherding rounds for your own pattern paper: positive points, a reader's first impression and ranked questions (breaking to tiny) per round, plus a shepherding log to share with your human shepherd and an optional HTML review file. Does not replace the EuroPLoP shepherd.",
-      "version": "0.1.0",
+      "description": "Practice shepherding rounds for your own pattern paper: positive points, a reader's first impression and ranked questions (breaking to tiny) per round, plus a shepherding log to share with your human shepherd and an HTML review file (or the chat only). Does not replace the EuroPLoP shepherd.",
+      "version": "0.2.0",
       "source": "./plugins/ai-shepherd",
       "homepage": "https://github.com/MarcSchmidt/europlop-agentic-marketplace/tree/main/plugins/ai-shepherd",
       "repository": "https://github.com/MarcSchmidt/europlop-agentic-marketplace"

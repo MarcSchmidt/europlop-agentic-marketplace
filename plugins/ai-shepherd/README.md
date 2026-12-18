@@ -12,11 +12,14 @@ spirit: it asks questions, and you do the writing.
 - **Rounds with one focus each.** Big picture (problem, solution, patlets), substance (forces,
   context, known uses, related work), and form and finish (pattern form, size, readability,
   language last).
-- **It asks before it reads.** A short introduction, then one list of start questions: consent
-  of all authors, your stage, your goal, your pattern form and preferred format, the depth of the
-  review (light, normal or deep), what to focus on or skip, and chat or HTML output.
+- **It asks for consent before it reads, every time.** Your draft is confidential, so the AI
+  shepherd reads it only after you answer "yes": you are an author, and all co-authors agree. It
+  records your answer in the shepherding log. Then it asks at most three short questions (your
+  log and shepherd's comments, the depth, chat or HTML file) and takes the rest from what you
+  already told it.
 - **Your draft in the format you have.** Markdown, plain text, Word, PDF or LaTeX. It reads the
-  file on your machine and quotes your words unchanged. If it cannot read the file well, it asks
+  file with the tools of your AI assistant and quotes your words unchanged. Where the text is
+  processed depends on your tool: a chat app such as Claude.ai sends it to the AI provider. If it cannot read the file well, it asks
   for another format.
 - **A reader's first impression.** It reads your draft once "blind" and tells you what a new
   reader understands and where they get lost.
@@ -25,7 +28,7 @@ spirit: it asks questions, and you do the writing.
   first. Each point names a passage in your draft and the shepherding pattern behind it (from the
   classic guides listed under "Read the originals"), and big points come with a hint on how to
   start. If your human shepherd already sent comments, those come first.
-- **An HTML review file, if you want it.** Your paper on the left, the comments on the right:
+- **An HTML review file by default** (or the chat only, if you prefer). Your paper on the left, the comments on the right:
   a short text with expandable details, a filter per level, and a button to jump to the next
   point. The file loads nothing from the internet.
 - **A shepherding log you own.** It records the questions, what you changed or decided not to
@@ -80,8 +83,10 @@ For checking your draft on your own:
 - Claude.ai or Claude Desktop: download `ai-shepherd.zip` from the
   [Releases page](https://github.com/MarcSchmidt/europlop-agentic-marketplace/releases/latest) and
   upload it under **Customize → Skills**.
-- Claude Code: `/plugin install ai-shepherd@europlop-agentic-marketplace`
-- GitHub Copilot CLI: `copilot plugin install ai-shepherd@europlop-agentic-marketplace`
+- Claude Code: first `/plugin marketplace add MarcSchmidt/europlop-agentic-marketplace`, then
+  `/plugin install ai-shepherd@europlop-agentic-marketplace`
+- GitHub Copilot CLI: first `copilot plugin marketplace add MarcSchmidt/europlop-agentic-marketplace`,
+  then `copilot plugin install ai-shepherd@europlop-agentic-marketplace`
 - Other tools: see [docs/installing.md](../../docs/installing.md).
 
 ## Contents

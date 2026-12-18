@@ -22,7 +22,7 @@ pattern-writing feedback.
 | Skill | What it does |
 |---|---|
 | [how-to-europlop](plugins/how-to-europlop/README.md) | Explains EuroPLoP and what to consider when publishing there: deadlines, format, shepherding, Writers' Workshops, pattern structure. Checks a draft for gaps. |
-| [ai-shepherd](plugins/ai-shepherd/README.md) | Practice shepherding rounds for your own draft: positive points, a reader's first impression and ranked questions (breaking to tiny) per round, a shepherding log to share with your human shepherd, and an optional HTML review file. Doesn't replace your EuroPLoP shepherd. |
+| [ai-shepherd](plugins/ai-shepherd/README.md) | Practice shepherding rounds for your own draft: positive points, a reader's first impression and ranked questions (breaking to tiny) per round, a shepherding log to share with your human shepherd, and an HTML review file (or the chat only). Doesn't replace your EuroPLoP shepherd. |
 
 More ideas are being collected in [docs/skill-ideas.md](docs/skill-ideas.md). Suggestions are welcome.
 
